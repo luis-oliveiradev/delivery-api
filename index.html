@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Delivery API</title>
+
+<style>
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    padding: 30px;
+}
+
+
+.container {
+    max-width: 600px;
+    margin: auto;
+}
+
+
+.card {
+
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+
+}
+
+
+input {
+
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+
+    box-sizing: border-box;
+
+}
+
+
+button {
+
+    width: 100%;
+    padding: 12px;
+
+    background: #0066ff;
+    color: white;
+
+    border: none;
+    border-radius: 5px;
+
+    cursor: pointer;
+
+}
+
+
+button:hover {
+
+    background: #004ccc;
+
+}
+
+
+pre {
+
+    background: #111;
+    color: #00ff00;
+
+    padding: 15px;
+
+    border-radius: 5px;
+
+    overflow:auto;
+
+}
+
+
+</style>
+
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+<div class="card">
+
+<h2>Login</h2>
+
+
+<input 
+id="email"
+value="admin@test.com"
+placeholder="Email">
+
+
+<input 
+id="password"
+value="123"
+type="password"
+placeholder="Senha">
+
+
+
+<button id="btnLogin">
+Entrar
+</button>
+
+
+</div>
+
+
+
+<div class="card">
+
+<h2>Token JWT</h2>
+
+
+<pre id="token">
+Nenhum token
+</pre>
+
+
+</div>
+
+
+
+<div class="card">
+
+
+<h2>Clientes</h2>
+
+
+<button id="btnClients">
+Buscar clientes
+</button>
+
+
+
+<pre id="clients">
+Nenhum dado
+</pre>
+
+
+
+</div>
+
+
+</div>
+
+
+
+<script>
+
+
+let token = "";
+
+
+
+const API = "http://localhost:8000";
+
+
+
+
+// LOGIN
+
+async function login(){
+
+
+console.log("Login clicado");
+
+
+try{
+
+
+const response = await fetch(
+    API + "/login",
+    {
+
+        method:"POST",
+
+        headers:{
+
+            "Content-Type":"application/json"
+
+        },
+
+
+        body:JSON.stringify({
+
+            email:
+            document.getElementById("email").value,
+
+
+            password:
+            document.getElementById("password").value
+
+        })
+
+    }
+);
+
+
+
+const data = await response.json();
+
+
+
+console.log(data);
+
+
+
+if(data.token){
+
+
+    token = data.token;
+
+
+    document.getElementById("token").innerText =
+        token;
+
+
+    alert("Login realizado!");
+
+
+
+}else{
+
+
+    alert(data.message);
+
+
+}
+
+
+
+}catch(error){
+
+
+console.error(error);
+
+alert("Erro ao conectar API");
+
+
+}
+
+
+
+}
+
+
+
+
+// CLIENTS
+
+
+async function getClients(){
+
+
+
+if(!token){
+
+
+alert("Faça login primeiro");
+
+return;
+
+
+}
+
+
+
+try{
+
+
+const response = await fetch(
+
+API + "/clients",
+
+{
+
+method:"GET",
+
+headers:{
+
+
+"Authorization":
+
+"Bearer " + token
+
+
+}
+
+
+}
+
+
+);
+
+
+
+const data = await response.json();
+
+
+
+document.getElementById("clients").innerText =
+
+JSON.stringify(data,null,4);
+
+
+
+}catch(error){
+
+
+console.error(error);
+
+
+}
+
+
+
+}
+
+
+
+
+
+// EVENTOS DOS BOTÕES
+
+document
+.getElementById("btnLogin")
+.addEventListener(
+"click",
+login
+);
+
+
+
+document
+.getElementById("btnClients")
+.addEventListener(
+"click",
+getClients
+);
+
+
+
+console.log("Frontend carregado");
+
+
+
+</script>
+
+
+</body>
+
+</html>

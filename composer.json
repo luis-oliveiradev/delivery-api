@@ -1,0 +1,21 @@
+{
+    "name": "luiso/delivery-api",
+    "description": "API REST desenvolvida com PHP e Slim Framework para estudos.",
+    "type": "project",
+    "autoload": {
+    "psr-4": {
+        "App\\": "src/"
+    }
+    },
+    "authors": [
+        {
+            "name": "Luis Oliveira Abreu"
+        }
+    ],
+    "require": {
+        "slim/slim": "^4.15",
+        "slim/psr7": "*",
+        "doctrine/dbal": "^4.4",
+        "firebase/php-jwt": "^7.1"
+    }
+}

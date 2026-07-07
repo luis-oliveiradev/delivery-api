@@ -1,0 +1,38 @@
+[
+    {
+        "name": "/welcome",
+        "controller": "App\\Controller\\WebService",
+        "method": "welcome",
+        "type": "get"
+    },
+    {
+        "name": "/clients",
+        "controller": "App\\Controller\\ClientController",
+        "method": "getAll",
+        "type": "get"
+    },
+    {
+        "name": "/clients/{id}",
+        "controller": "App\\Controller\\ClientController",
+        "method": "getById",
+        "type": "get"
+    },
+    {
+        "name": "/clients",
+        "controller": "App\\Controller\\ClientController",
+        "method": "create",
+        "type": "post"
+    },
+    {
+        "name": "/clients/{id}",
+        "controller": "App\\Controller\\ClientController",
+        "method": "update",
+        "type": "put"
+    },
+    {
+        "name": "/login",
+        "controller": "App\\Controller\\AuthController",
+        "method": "login",
+        "type": "post"
+    }
+]
