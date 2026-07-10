@@ -1,18 +1,42 @@
 # Delivery API
 
-API REST desenvolvida em PHP com Slim Framework, autenticacao JWT e CRUD de clientes.
+API REST desenvolvida em PHP utilizando Slim Framework 4, com autenticação via JWT, gerenciamento de usuários e CRUD de clientes.
+
+O projeto tem como objetivo aplicar conceitos de desenvolvimento backend, incluindo arquitetura em camadas, autenticação segura, acesso a banco de dados e organização seguindo padrões do ecossistema PHP.
 
 ## Tecnologias
 
-- PHP 8+
-- Slim Framework 4
-- Composer
-- JWT
-- MySQL
-- PDO
-- PSR-4 Autoload
+* PHP 8+
+* Slim Framework 4
+* Composer
+* JWT (JSON Web Token)
+* MySQL
+* PDO
+* PSR-4 Autoload
 
-## Instalacao
+## Funcionalidades
+
+* Autenticação de usuários com JWT
+* Controle de acesso através de tokens
+* CRUD completo de clientes
+* Separação entre controllers, services e repositories
+* Persistência de dados utilizando MySQL
+
+## Instalação
+
+Clone o repositório:
+
+```bash
+git clone https://github.com/ktnnls/delivery-api.git
+```
+
+Acesse o diretório do projeto:
+
+```bash
+cd delivery-api
+```
+
+Instale as dependências:
 
 ```bash
 composer install
@@ -24,11 +48,13 @@ Copie o arquivo de ambiente:
 copy .env.example .env
 ```
 
-Preencha as variaveis de banco e JWT no `.env`.
+Configure as variáveis do banco de dados e JWT no arquivo `.env`.
 
 ## Banco de dados
 
-A API espera uma tabela `client` com os campos usados pelo repositório:
+A API utiliza MySQL.
+
+Exemplo de tabela de clientes:
 
 ```sql
 CREATE TABLE client (
@@ -40,28 +66,42 @@ CREATE TABLE client (
 );
 ```
 
-## Executando
+## Executando o projeto
+
+Inicie o servidor local:
 
 ```bash
 php -S localhost:8000 -t public
 ```
 
+A API estará disponível em:
+
+```
+http://localhost:8000
+```
+
 ## Rotas
 
-Rotas publicas:
+### Rotas públicas
 
-- `GET /welcome`
-- `POST /login`
+| Método | Rota       | Descrição                       |
+| ------ | ---------- | ------------------------------- |
+| GET    | `/welcome` | Retorna mensagem inicial da API |
+| POST   | `/login`   | Realiza autenticação do usuário |
 
-Rotas protegidas por JWT:
+### Rotas protegidas por JWT
 
-- `GET /clients`
-- `GET /clients/{id}`
-- `POST /clients`
-- `PUT /clients/{id}`
-- `DELETE /clients/{id}`
+| Método | Rota            | Descrição            |
+| ------ | --------------- | -------------------- |
+| GET    | `/clients`      | Lista clientes       |
+| GET    | `/clients/{id}` | Busca cliente por ID |
+| POST   | `/clients`      | Cria um cliente      |
+| PUT    | `/clients/{id}` | Atualiza um cliente  |
+| DELETE | `/clients/{id}` | Remove um cliente    |
 
-## Login de estudo
+## Autenticação
+
+Para acessar as rotas protegidas, primeiro realize o login:
 
 ```json
 {
@@ -70,17 +110,36 @@ Rotas protegidas por JWT:
 }
 ```
 
-Use o token retornado no header:
+A API retornará um token JWT.
 
-```text
+Utilize o token nas próximas requisições através do header:
+
+```
 Authorization: Bearer TOKEN
 ```
 
-## Proximos passos recomendados
+## Estrutura do projeto
 
-- Criar tabela de usuarios e remover login fixo do codigo.
-- Armazenar senhas com `password_hash` e validar com `password_verify`.
-- Adicionar testes automatizados para controllers, services e repositories.
-- Adicionar migrations para o banco de dados.
-- Publicar especificacao OpenAPI/Swagger.
-- Dockerizar PHP e MySQL para facilitar execucao local.
+```
+src/
+├── Controllers/
+├── Services/
+├── Repositories/
+├── Models/
+└── Middleware/
+
+public/
+└── index.php
+```
+
+## Melhorias futuras
+
+* Implementar documentação da API utilizando OpenAPI/Swagger
+* Adicionar testes automatizados
+* Criar migrations para gerenciamento do banco de dados
+* Dockerizar PHP e MySQL para facilitar execução local
+* Implementar validações mais completas nas entradas da API
+
+## Objetivo do projeto
+
+Projeto desenvolvido para praticar desenvolvimento backend com PHP, aplicando conceitos de APIs REST, autenticação JWT, banco de dados relacional e boas práticas de organização de código.
