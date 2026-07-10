@@ -1,106 +1,67 @@
-# Delivery API 🚀
+# Delivery API
 
-API REST desenvolvida em **PHP utilizando Slim Framework**, com autenticação JWT, arquitetura em camadas e operações CRUD de clientes.
+API REST desenvolvida em PHP com Slim Framework, autenticacao JWT e CRUD de clientes.
 
-O projeto foi desenvolvido com o objetivo de aplicar conceitos utilizados em aplicações backend reais, como separação de responsabilidades, middlewares, validação de dados e autenticação baseada em tokens.
-
----
-
-## 🛠️ Tecnologias utilizadas
+## Tecnologias
 
 - PHP 8+
 - Slim Framework 4
 - Composer
-- JWT (JSON Web Token)
+- JWT
 - MySQL
-- Doctrine DBAL
+- PDO
 - PSR-4 Autoload
 
----
-
-## 📁 Estrutura do projeto
-
-```
-Delivery-api
-│
-├── public/
-│   └── index.php
-│
-├── src/
-│   │
-│   ├── Controller/
-│   │   ├── AuthController.php
-│   │   ├── ClientController.php
-│   │   └── WebService.php
-│   │
-│   ├── Service/
-│   │
-│   ├── Repository/
-│   │
-│   ├── Middleware/
-│   │
-│   ├── Validator/
-│   │
-│   └── Util/
-│
-├── composer.json
-├── composer.lock
-└── README.md
-```
-
----
-
-# ⚙️ Instalação
-
-Clone o projeto:
-
-```bash
-git clone https://github.com/ktnnls/delivery-api.git
-```
-
-Entre na pasta:
-
-```bash
-cd delivery-api
-```
-
-Instale as dependências:
+## Instalacao
 
 ```bash
 composer install
 ```
 
----
+Copie o arquivo de ambiente:
 
-# ▶️ Executando o projeto
+```bash
+copy .env.example .env
+```
 
-Inicie o servidor PHP:
+Preencha as variaveis de banco e JWT no `.env`.
+
+## Banco de dados
+
+A API espera uma tabela `client` com os campos usados pelo repositório:
+
+```sql
+CREATE TABLE client (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    url VARCHAR(255) NOT NULL,
+    type VARCHAR(100) NOT NULL,
+    dbname VARCHAR(100) NOT NULL
+);
+```
+
+## Executando
 
 ```bash
 php -S localhost:8000 -t public
 ```
 
-A API estará disponível em:
+## Rotas
 
-```
-http://localhost:8000
-```
+Rotas publicas:
 
----
+- `GET /welcome`
+- `POST /login`
 
-# 🔐 Autenticação JWT
+Rotas protegidas por JWT:
 
-A API utiliza autenticação baseada em JWT.
+- `GET /clients`
+- `GET /clients/{id}`
+- `POST /clients`
+- `PUT /clients/{id}`
+- `DELETE /clients/{id}`
 
-## Login
-
-### POST
-
-```
-/login
-```
-
-Body:
+## Login de estudo
 
 ```json
 {
@@ -109,131 +70,17 @@ Body:
 }
 ```
 
-Resposta:
+Use o token retornado no header:
 
-```json
-{
-    "success": true,
-    "token": "jwt_token"
-}
-```
-
-O token retornado deve ser enviado nas rotas protegidas:
-
-Header:
-
-```
+```text
 Authorization: Bearer TOKEN
 ```
 
----
+## Proximos passos recomendados
 
-# 📌 Rotas disponíveis
-
-## Status da API
-
-```
-GET /welcome
-```
-
-Retorna a confirmação de funcionamento da API.
-
----
-
-## Clientes
-
-### Listar clientes
-
-```
-GET /clients
-```
-
-Requer JWT.
-
-
-### Buscar cliente por ID
-
-```
-GET /clients/{id}
-```
-
-Requer JWT.
-
-
-### Criar cliente
-
-```
-POST /clients
-```
-
-Requer JWT.
-
-
-### Atualizar cliente
-
-```
-PUT /clients/{id}
-```
-
-Requer JWT.
-
----
-
-# 🏗️ Arquitetura
-
-O projeto utiliza uma separação de responsabilidades:
-
-```
-Controller
-    ↓
-Service
-    ↓
-Repository
-    ↓
-Database
-```
-
-### Controller
-
-Responsável por receber as requisições HTTP e retornar respostas.
-
-### Service
-
-Contém as regras de negócio da aplicação.
-
-### Repository
-
-Responsável pelo acesso e manipulação dos dados.
-
-### Middleware
-
-Responsável por funcionalidades intermediárias, como autenticação JWT.
-
----
-
-# 📚 Conceitos aplicados
-
-- API REST
-- Autenticação JWT
-- Middleware
-- Arquitetura em camadas
-- PSR-4 Autoload
-- Separação de responsabilidades
-- Validação de dados
-- CRUD
-
----
-
-# 🚀 Próximas melhorias
-
-- [ ] Implementar usuários no banco de dados
-- [ ] Criptografia de senha com password_hash
-- [ ] Configuração via arquivo `.env`
-- [ ] Documentação Swagger/OpenAPI
-- [ ] Testes automatizados
-- [ ] Docker
-- [ ] Deploy em ambiente cloud
-
----
-
-Desenvolvido por **Luis Oliveira** 🚀
+- Criar tabela de usuarios e remover login fixo do codigo.
+- Armazenar senhas com `password_hash` e validar com `password_verify`.
+- Adicionar testes automatizados para controllers, services e repositories.
+- Adicionar migrations para o banco de dados.
+- Publicar especificacao OpenAPI/Swagger.
+- Dockerizar PHP e MySQL para facilitar execucao local.

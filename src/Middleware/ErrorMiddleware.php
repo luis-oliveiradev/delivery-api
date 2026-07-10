@@ -3,26 +3,25 @@
 namespace App\Middleware;
 
 use App\Util\ApiResponse;
+use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use Slim\Psr7\Response;
 use Throwable;
 
 class ErrorMiddleware
 {
-    public function __invoke(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
-    {
+    public function __invoke(
+        ServerRequestInterface $request,
+        RequestHandlerInterface $handler
+    ): ResponseInterface {
         try {
             return $handler->handle($request);
+        } catch (InvalidArgumentException $e) {
+            return ApiResponse::error(new Response(), $e->getMessage(), 400);
         } catch (Throwable $e) {
-
-            $response = new \Slim\Psr7\Response();
-
-            return ApiResponse::error(
-                $response,
-                $e->getMessage(),
-                500
-            );
+            return ApiResponse::error(new Response(), $e->getMessage(), 500);
         }
     }
 }

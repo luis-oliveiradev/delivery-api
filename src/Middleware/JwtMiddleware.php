@@ -2,8 +2,12 @@
 
 namespace App\Middleware;
 
+use App\Config\Config;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Psr7\Response;
 
 class JwtMiddleware
@@ -12,37 +16,49 @@ class JwtMiddleware
 
     public function __construct()
     {
-        $config = require __DIR__ . '/../Config/jwt.php';
-        $this->secret = $config['secret'];
+        $this->secret = Config::get('JWT_SECRET');
     }
 
-    public function __invoke($request, $handler)
-    {
+    public function __invoke(
+        ServerRequestInterface $request,
+        RequestHandlerInterface $handler
+    ): ResponseInterface {
+
         $authHeader = $request->getHeaderLine('Authorization');
 
-        if (!$authHeader) {
-            return $this->error("Token não informado.");
+        if (empty($authHeader)) {
+            return $this->error('Token não informado.');
         }
 
-        $token = str_replace('Bearer ', '', $authHeader);
+        if (!preg_match('/Bearer\s+(.*)$/i', $authHeader, $matches)) {
+            return $this->error('Formato do token inválido.');
+        }
+
+        $token = trim($matches[1]);
 
         try {
-            JWT::decode($token, new Key($this->secret, 'HS256'));
+
+            JWT::decode(
+                $token,
+                new Key($this->secret, 'HS256')
+            );
 
             return $handler->handle($request);
 
-        } catch (\Exception $e) {
-            return $this->error("Token inválido ou expirado.");
+        } catch (\Throwable $e) {
+
+            return $this->error('Token inválido ou expirado.');
+
         }
     }
 
-    private function error($msg)
+    private function error(string $message): ResponseInterface
     {
         $response = new Response();
 
         $response->getBody()->write(json_encode([
-            "success" => false,
-            "message" => $msg
+            'success' => false,
+            'message' => $message
         ]));
 
         return $response

@@ -2,17 +2,31 @@
 
 require __DIR__ . '/../vendor/autoload.php';
 
+use Dotenv\Dotenv;
 use Slim\Factory\AppFactory;
 
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
+$dotenv = Dotenv::createImmutable(__DIR__ . '/../');
+$dotenv->load();
+$dotenv->required([
+    'DB_HOST',
+    'DB_PORT',
+    'DB_NAME',
+    'DB_USER',
+    'JWT_SECRET',
+    'JWT_EXPIRATION',
+])->notEmpty();
+$dotenv->required('JWT_EXPIRATION')->isInteger();
 
 $app = AppFactory::create();
 
-$app->addErrorMiddleware(true, true, true);
+$displayErrorDetails = filter_var(
+    $_ENV['APP_DEBUG'] ?? false,
+    FILTER_VALIDATE_BOOLEAN
+);
 
-// 🔥 DEBUG IMPORTANTE
-error_log("APP STARTED");
+$app->addBodyParsingMiddleware();
+$app->addRoutingMiddleware();
+$app->addErrorMiddleware($displayErrorDetails, true, true);
 
 (require __DIR__ . '/../src/router.php')($app);
 

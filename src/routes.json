@@ -30,6 +30,12 @@
         "type": "put"
     },
     {
+        "name": "/clients/{id}",
+        "controller": "App\\Controller\\ClientController",
+        "method": "delete",
+        "type": "delete"
+    },
+    {
         "name": "/login",
         "controller": "App\\Controller\\AuthController",
         "method": "login",

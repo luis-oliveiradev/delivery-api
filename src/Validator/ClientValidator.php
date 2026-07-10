@@ -2,7 +2,7 @@
 
 namespace App\Validator;
 
-use Exception;
+use InvalidArgumentException;
 
 class ClientValidator
 {
@@ -10,24 +10,26 @@ class ClientValidator
     {
         $errors = [];
 
-        if (empty($data['name'])) {
-            $errors[] = "Name é obrigatório";
+        if (empty(trim((string)($data['name'] ?? '')))) {
+            $errors[] = "Name e obrigatorio";
         }
 
-        if (empty($data['url'])) {
-            $errors[] = "URL é obrigatória";
+        if (empty(trim((string)($data['url'] ?? '')))) {
+            $errors[] = "URL e obrigatoria";
+        } elseif (!filter_var($data['url'], FILTER_VALIDATE_URL)) {
+            $errors[] = "URL invalida";
         }
 
-        if (empty($data['type'])) {
-            $errors[] = "Type é obrigatório";
+        if (empty(trim((string)($data['type'] ?? '')))) {
+            $errors[] = "Type e obrigatorio";
         }
 
-        if (empty($data['dbname'])) {
-            $errors[] = "DBName é obrigatório";
+        if (empty(trim((string)($data['dbname'] ?? '')))) {
+            $errors[] = "DBName e obrigatorio";
         }
 
         if (!empty($errors)) {
-            throw new Exception(implode(", ", $errors));
+            throw new InvalidArgumentException(implode(", ", $errors));
         }
     }
 }
