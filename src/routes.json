@@ -1,9 +1,15 @@
 [
     {
-        "name": "/welcome",
-        "controller": "App\\Controller\\WebService",
-        "method": "welcome",
-        "type": "get"
+    "name": "/welcome",
+    "controller": "App\\Controller\\HealthController",
+    "method": "welcome",
+    "type": "get"
+    },
+    {
+        "name": "/login",
+        "controller": "App\\Controller\\AuthController",
+        "method": "login",
+        "type": "post"
     },
     {
         "name": "/clients",
@@ -36,9 +42,33 @@
         "type": "delete"
     },
     {
-        "name": "/login",
-        "controller": "App\\Controller\\AuthController",
-        "method": "login",
+        "name": "/users",
+        "controller": "App\\Controller\\UserController",
+        "method": "getAll",
+        "type": "get"
+    },
+    {
+        "name": "/users/{id}",
+        "controller": "App\\Controller\\UserController",
+        "method": "getById",
+        "type": "get"
+    },
+    {
+        "name": "/users",
+        "controller": "App\\Controller\\UserController",
+        "method": "create",
         "type": "post"
+    },
+    {
+        "name": "/users/{id}",
+        "controller": "App\\Controller\\UserController",
+        "method": "update",
+        "type": "put"
+    },
+    {
+        "name": "/users/{id}",
+        "controller": "App\\Controller\\UserController",
+        "method": "delete",
+        "type": "delete"
     }
 ]

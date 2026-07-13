@@ -2,6 +2,7 @@
 
 namespace App\Middleware;
 
+use App\Config\Config;
 use App\Util\ApiResponse;
 use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
@@ -16,12 +17,33 @@ class ErrorMiddleware
         ServerRequestInterface $request,
         RequestHandlerInterface $handler
     ): ResponseInterface {
+
         try {
+
             return $handler->handle($request);
+
         } catch (InvalidArgumentException $e) {
-            return ApiResponse::error(new Response(), $e->getMessage(), 400);
+
+            return ApiResponse::error(
+                new Response(),
+                $e->getMessage(),
+                400
+            );
+
         } catch (Throwable $e) {
-            return ApiResponse::error(new Response(), $e->getMessage(), 500);
+
+            $debug = filter_var(
+                Config::get('APP_DEBUG', false),
+                FILTER_VALIDATE_BOOLEAN
+            );
+
+            return ApiResponse::error(
+                new Response(),
+                $debug
+                    ? $e->getMessage()
+                    : 'Erro interno do servidor.',
+                500
+            );
         }
     }
 }

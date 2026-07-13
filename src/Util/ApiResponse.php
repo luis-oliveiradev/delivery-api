@@ -15,9 +15,12 @@ class ApiResponse
 
         $payload = [
             "success" => true,
-            "message" => $message,
-            "data" => $data
+            "message" => $message
         ];
+
+        if ($data !== null) {
+            $payload["data"] = $data;
+        }
 
         $response->getBody()->write(
             json_encode(
@@ -35,14 +38,17 @@ class ApiResponse
         Response $response,
         string $message = "Erro",
         int $status = 400,
-        $data = null
+        array $errors = []
     ): Response {
 
         $payload = [
             "success" => false,
-            "message" => $message,
-            "data" => $data
+            "message" => $message
         ];
+
+        if (!empty($errors)) {
+            $payload["errors"] = $errors;
+        }
 
         $response->getBody()->write(
             json_encode(
