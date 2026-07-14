@@ -21,24 +21,34 @@ class AuthController
         $data = $request->getParsedBody();
 
         if ($data === null) {
-            $contents = (string)$request->getBody();
+            $contents = (string) $request->getBody();
             $data = $contents === '' ? [] : json_decode($contents, true);
         }
 
         if (!is_array($data)) {
-            return ApiResponse::error($response, "JSON invalido.", 400);
+            return ApiResponse::error(
+                $response,
+                "JSON inválido.",
+                400
+            );
         }
 
         $token = $this->service->login($data);
 
         if (!$token) {
-            return ApiResponse::error($response, "Credenciais invalidas.", 401);
+            return ApiResponse::error(
+                $response,
+                "Credenciais inválidas.",
+                401
+            );
         }
 
         return ApiResponse::success(
             $response,
             "Login realizado com sucesso.",
-            ["token" => $token]
+            [
+                "token" => $token
+            ]
         );
     }
 }

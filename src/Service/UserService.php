@@ -26,14 +26,7 @@ class UserService
 
     public function create(array $data): array
     {
-        $errors = UserValidator::validate($data);
-
-        if (!empty($errors)) {
-            return [
-                'success' => false,
-                'message' => implode(' ', $errors)
-            ];
-        }
+        UserValidator::validate($data);
 
         if ($this->repository->findByEmail($data['email'])) {
             return [
@@ -66,14 +59,23 @@ class UserService
             ];
         }
 
-        if (!empty($data['password'])) {
-            $data['password'] = password_hash(
-                $data['password'],
-                PASSWORD_DEFAULT
-            );
-        } else {
-            $data['password'] = $user['password'];
+        UserValidator::validate($data);
+
+        if ($this->repository->findByEmail($data['email'])) {
+
+            if ($user['email'] !== $data['email']) {
+                return [
+                    'success' => false,
+                    'message' => 'E-mail já cadastrado.'
+                ];
+            }
+
         }
+
+        $data['password'] = password_hash(
+            $data['password'],
+            PASSWORD_DEFAULT
+        );
 
         $this->repository->update($id, $data);
 

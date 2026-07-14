@@ -1,9 +1,9 @@
 [
     {
-    "name": "/welcome",
-    "controller": "App\\Controller\\HealthController",
-    "method": "welcome",
-    "type": "get"
+        "name": "/health",
+        "controller": "App\\Controller\\HealthController",
+        "method": "index",
+        "type": "get"
     },
     {
         "name": "/login",
@@ -11,6 +11,7 @@
         "method": "login",
         "type": "post"
     },
+
     {
         "name": "/clients",
         "controller": "App\\Controller\\ClientController",
@@ -41,6 +42,7 @@
         "method": "delete",
         "type": "delete"
     },
+
     {
         "name": "/users",
         "controller": "App\\Controller\\UserController",

@@ -2,28 +2,34 @@
 
 namespace App\Validator;
 
+use InvalidArgumentException;
+
 class UserValidator
 {
-    public static function validate(array $data): array
+    public static function validate(array $data): void
     {
         $errors = [];
 
-        if (empty($data['name'])) {
+        if (empty(trim((string) ($data['name'] ?? '')))) {
             $errors[] = 'O nome é obrigatório.';
         }
 
-        if (empty($data['email'])) {
+        if (empty(trim((string) ($data['email'] ?? '')))) {
             $errors[] = 'O e-mail é obrigatório.';
         } elseif (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'E-mail inválido.';
         }
 
-        if (empty($data['password'])) {
+        if (empty(trim((string) ($data['password'] ?? '')))) {
             $errors[] = 'A senha é obrigatória.';
         } elseif (strlen($data['password']) < 6) {
             $errors[] = 'A senha deve possuir pelo menos 6 caracteres.';
         }
 
-        return $errors;
+        if (!empty($errors)) {
+            throw new InvalidArgumentException(
+                implode(', ', $errors)
+            );
+        }
     }
 }

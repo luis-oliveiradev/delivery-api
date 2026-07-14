@@ -28,16 +28,20 @@ class ClientController
 
     public function getById(Request $request, Response $response, array $args): Response
     {
-        $data = $this->service->getById((int)$args['id']);
+        $client = $this->service->getById((int) $args['id']);
 
-        if (!$data) {
-            return ApiResponse::error($response, "Cliente nao encontrado.", 404);
+        if (!$client) {
+            return ApiResponse::error(
+                $response,
+                "Cliente não encontrado.",
+                404
+            );
         }
 
         return ApiResponse::success(
             $response,
             "Cliente encontrado com sucesso.",
-            $data
+            $client
         );
     }
 
@@ -45,42 +49,74 @@ class ClientController
     {
         try {
             $data = $this->getJsonBody($request);
-            $this->service->create($data);
-        } catch (InvalidArgumentException $e) {
-            return ApiResponse::error($response, $e->getMessage(), 400);
-        }
 
-        return ApiResponse::success($response, "Cliente criado com sucesso.", null, 201);
+            $result = $this->service->create($data);
+
+            return ApiResponse::success(
+                $response,
+                $result['message'],
+                [],
+                201
+            );
+        } catch (InvalidArgumentException $e) {
+            return ApiResponse::error(
+                $response,
+                $e->getMessage(),
+                400
+            );
+        }
     }
 
     public function update(Request $request, Response $response, array $args): Response
     {
         try {
             $data = $this->getJsonBody($request);
+
+            $result = $this->service->update(
+                (int) $args['id'],
+                $data
+            );
+
+            if (!$result['success']) {
+                return ApiResponse::error(
+                    $response,
+                    $result['message'],
+                    404
+                );
+            }
+
+            return ApiResponse::success(
+                $response,
+                $result['message']
+            );
+
         } catch (InvalidArgumentException $e) {
-            return ApiResponse::error($response, $e->getMessage(), 400);
+            return ApiResponse::error(
+                $response,
+                $e->getMessage(),
+                400
+            );
         }
-
-        try {
-            $updated = $this->service->update((int)$args['id'], $data);
-        } catch (InvalidArgumentException $e) {
-            return ApiResponse::error($response, $e->getMessage(), 400);
-        }
-
-        if (!$updated) {
-            return ApiResponse::error($response, "Cliente nao encontrado.", 404);
-        }
-
-        return ApiResponse::success($response, "Cliente atualizado com sucesso.");
     }
 
     public function delete(Request $request, Response $response, array $args): Response
     {
-        if (!$this->service->delete((int)$args['id'])) {
-            return ApiResponse::error($response, "Cliente nao encontrado.", 404);
+        $result = $this->service->delete(
+            (int) $args['id']
+        );
+
+        if (!$result['success']) {
+            return ApiResponse::error(
+                $response,
+                $result['message'],
+                404
+            );
         }
 
-        return ApiResponse::success($response, "Cliente deletado com sucesso.");
+        return ApiResponse::success(
+            $response,
+            $result['message']
+        );
     }
 
     private function getJsonBody(Request $request): array
@@ -88,12 +124,16 @@ class ClientController
         $data = $request->getParsedBody();
 
         if ($data === null) {
-            $contents = (string)$request->getBody();
-            $data = $contents === '' ? [] : json_decode($contents, true);
+            $contents = (string) $request->getBody();
+            $data = $contents === ''
+                ? []
+                : json_decode($contents, true);
         }
 
         if (!is_array($data)) {
-            throw new InvalidArgumentException("JSON invalido.");
+            throw new InvalidArgumentException(
+                "JSON inválido."
+            );
         }
 
         return $data;

@@ -19,27 +19,60 @@ class ClientService
         return $this->repository->getAll();
     }
 
-    public function getById(int $id): array|false
+    public function getById(int $id): ?array
     {
         return $this->repository->getById($id);
     }
 
-    public function create(array $data): bool
+    public function create(array $data): array
     {
         ClientValidator::validate($data);
 
-        return $this->repository->create($data);
+        $this->repository->create($data);
+
+        return [
+            'success' => true,
+            'message' => 'Cliente criado com sucesso.'
+        ];
     }
 
-    public function update(int $id, array $data): bool
+    public function update(int $id, array $data): array
     {
+        $client = $this->repository->getById($id);
+
+        if (!$client) {
+            return [
+                'success' => false,
+                'message' => 'Cliente não encontrado.'
+            ];
+        }
+
         ClientValidator::validate($data);
 
-        return $this->repository->update($id, $data);
+        $this->repository->update($id, $data);
+
+        return [
+            'success' => true,
+            'message' => 'Cliente atualizado com sucesso.'
+        ];
     }
 
-    public function delete(int $id): bool
+    public function delete(int $id): array
     {
-        return $this->repository->delete($id);
+        $client = $this->repository->getById($id);
+
+        if (!$client) {
+            return [
+                'success' => false,
+                'message' => 'Cliente não encontrado.'
+            ];
+        }
+
+        $this->repository->delete($id);
+
+        return [
+            'success' => true,
+            'message' => 'Cliente removido com sucesso.'
+        ];
     }
 }

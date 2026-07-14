@@ -2,75 +2,90 @@
 
 namespace App\Repository;
 
-use App\Database\Connection;
+use App\Config\Database;
+use PDO;
 
 class ClientRepository
 {
     public function getAll(): array
     {
-        $pdo = Connection::getConnection();
+        $pdo = Database::getConnection();
 
-        return $pdo->query("SELECT * FROM client")->fetchAll();
+        return $pdo
+            ->query("SELECT * FROM client")
+            ->fetchAll();
     }
 
     public function getById(int $id): array|false
     {
-        $pdo = Connection::getConnection();
-        $stmt = $pdo->prepare("SELECT * FROM client WHERE id = :id");
+        $pdo = Database::getConnection();
 
-        $stmt->execute([':id' => $id]);
+        $stmt = $pdo->prepare("
+            SELECT *
+            FROM client
+            WHERE id = :id
+        ");
+
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+
+        $stmt->execute();
 
         return $stmt->fetch();
     }
 
     public function create(array $data): bool
     {
-        $pdo = Connection::getConnection();
+        $pdo = Database::getConnection();
 
         $stmt = $pdo->prepare("
-            INSERT INTO client (name, url, type, dbname)
-            VALUES (:name, :url, :type, :dbname)
+            INSERT INTO client
+                (name, url, type, dbname)
+            VALUES
+                (:name, :url, :type, :dbname)
         ");
 
         return $stmt->execute([
-            ':name' => $data['name'],
-            ':url' => $data['url'],
-            ':type' => $data['type'],
-            ':dbname' => $data['dbname'],
+            ':name'   => $data['name'],
+            ':url'    => $data['url'],
+            ':type'   => $data['type'],
+            ':dbname' => $data['dbname']
         ]);
     }
 
     public function update(int $id, array $data): bool
     {
-        $pdo = Connection::getConnection();
+        $pdo = Database::getConnection();
 
         $stmt = $pdo->prepare("
             UPDATE client
-            SET name = :name,
+            SET
+                name = :name,
                 url = :url,
                 type = :type,
                 dbname = :dbname
             WHERE id = :id
         ");
 
-        $stmt->execute([
-            ':id' => $id,
-            ':name' => $data['name'],
-            ':url' => $data['url'],
-            ':type' => $data['type'],
-            ':dbname' => $data['dbname'],
+        return $stmt->execute([
+            ':id'     => $id,
+            ':name'   => $data['name'],
+            ':url'    => $data['url'],
+            ':type'   => $data['type'],
+            ':dbname' => $data['dbname']
         ]);
-
-        return $stmt->rowCount() > 0;
     }
 
     public function delete(int $id): bool
     {
-        $pdo = Connection::getConnection();
-        $stmt = $pdo->prepare("DELETE FROM client WHERE id = :id");
+        $pdo = Database::getConnection();
 
-        $stmt->execute([':id' => $id]);
+        $stmt = $pdo->prepare("
+            DELETE FROM client
+            WHERE id = :id
+        ");
 
-        return $stmt->rowCount() > 0;
+        return $stmt->execute([
+            ':id' => $id
+        ]);
     }
 }

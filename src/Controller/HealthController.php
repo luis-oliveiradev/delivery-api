@@ -3,20 +3,23 @@
 namespace App\Controller;
 
 use App\Util\ApiResponse;
-use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
 
 class HealthController
 {
-    public function welcome(
-        ServerRequestInterface $request,
-        ResponseInterface $response
-    ): ResponseInterface {
+    public function index(
+        Request $request,
+        Response $response
+    ): Response {
 
         return ApiResponse::success(
             $response,
-            "API funcionando corretamente 🚀",
-            []
+            "API funcionando corretamente.",
+            [
+                "status" => "UP",
+                "service" => "Delivery API"
+            ]
         );
     }
 }
